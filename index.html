@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>🏁 Lights out, Anu</title>
+  <meta name="description" content="Your birthday race weekend starts now.">
+  <meta name="theme-color" content="#0b0b0e">
+
+  <!-- Social preview (WhatsApp reads these from raw HTML, so they live here) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="🏁 Lights out, Anu">
+  <meta property="og:description" content="Your birthday race weekend starts now.">
+  <meta property="og:url" content="https://tharun-de.github.io/f1-birthday/">
+  <meta property="og:image" content="https://tharun-de.github.io/f1-birthday/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Five red starting lights over a sunset: Lights out, Anu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🏁 Lights out, Anu">
+  <meta name="twitter:description" content="Your birthday race weekend starts now.">
+  <meta name="twitter:image" content="https://tharun-de.github.io/f1-birthday/og-image.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ 1. LOCK SCREEN (unlock mode A, before her birthday) ============ -->
+  <section id="lock" class="overlay lock" hidden aria-labelledby="lock-title">
+    <div class="overlay-inner">
+      <p class="kicker"><span class="tag"><span>Birthday Grand Prix</span></span></p>
+      <h1 id="lock-title" class="lock-title">Race starts at midnight.<br><em>No peeking.</em></h1>
+      <div class="race-clock" role="timer" aria-live="off">
+        <div class="clock-cell"><span class="clock-num" id="cdDays">00</span><span class="clock-lbl">Days</span></div>
+        <span class="clock-sep" aria-hidden="true">:</span>
+        <div class="clock-cell"><span class="clock-num" id="cdHours">00</span><span class="clock-lbl">Hrs</span></div>
+        <span class="clock-sep" aria-hidden="true">:</span>
+        <div class="clock-cell"><span class="clock-num" id="cdMins">00</span><span class="clock-lbl">Min</span></div>
+        <span class="clock-sep" aria-hidden="true">:</span>
+        <div class="clock-cell"><span class="clock-num" id="cdSecs">00</span><span class="clock-lbl">Sec</span></div>
+      </div>
+      <p class="lock-sub" id="lockSub"></p>
+    </div>
+  </section>
+
+  <!-- ============ 2. LIGHTS OUT ============ -->
+  <section id="start" class="overlay start" hidden aria-labelledby="start-title">
+    <div class="overlay-inner">
+      <p class="kicker"><span class="tag"><span>Round 1 · Birthday Grand Prix</span></span></p>
+
+      <div class="gantry" aria-hidden="true">
+        <div class="pod"><span></span><span></span></div>
+        <div class="pod"><span></span><span></span></div>
+        <div class="pod"><span></span><span></span></div>
+        <div class="pod"><span></span><span></span></div>
+        <div class="pod"><span></span><span></span></div>
+      </div>
+
+      <h1 id="start-title" class="start-title"><span id="startTitle">Lights out, <span data-bind="herName">Anu</span></span></h1>
+      <p class="start-sub" id="startSub" aria-live="polite">Your birthday race weekend is on the grid.</p>
+
+      <div class="start-actions">
+        <button type="button" class="btn btn-red" id="startBtn">Tap to start</button>
+        <div class="start-row">
+          <button type="button" class="link-btn" id="soundBtn" aria-pressed="false">Sound: off</button>
+          <button type="button" class="link-btn" id="skipBtn">Skip intro →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MAIN PAGE ============ -->
+  <div id="app" class="app" inert>
+    <header class="topbar">
+      <span class="topbar-brand"><span class="flag-mini" aria-hidden="true"></span> Birthday GP</span>
+      <span class="topbar-lap">Lap <strong id="lapNow">1</strong>/<span id="lapTotal">8</span></span>
+      <!-- race progress: the little car drives as she scrolls -->
+      <div class="progress" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+        <svg class="progress-car" id="progressCar" viewBox="0 0 240 72"><use href="#f1car"/></svg>
+      </div>
+    </header>
+
+    <!-- Reusable F1 car (side view, original design) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="carBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff3b2f"/>
+          <stop offset=".55" stop-color="#e10600"/>
+          <stop offset="1" stop-color="#8f0400"/>
+        </linearGradient>
+        <linearGradient id="carSunset" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff5e62"/>
+          <stop offset=".55" stop-color="#ff9966"/>
+          <stop offset="1" stop-color="#ffd56b"/>
+        </linearGradient>
+        <g id="wheel">
+          <circle r="15" fill="#111"/>
+          <circle r="15" fill="none" stroke="#2b2b2b" stroke-width="3"/>
+          <circle r="8.5" fill="#3a3a3a"/>
+          <path d="M0 -8.5V8.5M-8.5 0H8.5M-6 -6L6 6M-6 6L6 -6" stroke="#9a9a9a" stroke-width="1.6"/>
+          <circle r="2.4" fill="#ffd56b"/>
+        </g>
+        <g id="f1car">
+          <!-- rear wing -->
+          <rect x="6" y="10" width="30" height="6" rx="1.5" fill="#111"/>
+          <rect x="8" y="16" width="4" height="22" fill="#111"/>
+          <rect x="6" y="9" width="30" height="2.4" fill="url(#carSunset)"/>
+          <!-- floor -->
+          <path d="M20 52 H226 L230 56 H18 Z" fill="#0d0d0d"/>
+          <!-- body -->
+          <path d="M14 40 C14 32 24 28 40 28 L84 27 C98 20 112 17 126 17 L146 17 C154 17 160 22 164 28 L206 36 C220 39 232 42 236 47 L236 51 L14 52 Z" fill="url(#carBody)"/>
+          <!-- sidepod stripe -->
+          <path d="M60 41 L176 39 L206 44 L60 46 Z" fill="url(#carSunset)" opacity=".95"/>
+          <!-- engine cover + air box -->
+          <path d="M84 27 C90 14 104 10 116 11 L122 17 Z" fill="#111"/>
+          <!-- cockpit + halo -->
+          <path d="M128 18 C132 11 150 11 156 19" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+          <path d="M142 12 L144 19" stroke="#111" stroke-width="3"/>
+          <circle cx="140" cy="20" r="5.5" fill="#f5f5f7"/>
+          <path d="M136 19 h9" stroke="#e10600" stroke-width="2"/>
+          <!-- front wing -->
+          <path d="M210 50 H240 V55 H206 Z" fill="#111"/>
+          <rect x="226" y="44" width="3" height="8" fill="#111"/>
+          <!-- number roundel -->
+          <circle cx="104" cy="36" r="7" fill="#f5f5f7"/>
+          <text x="104" y="39.6" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-style="italic" font-weight="900" font-size="10" fill="#111" class="car-num">1</text>
+        </g>
+      </defs>
+    </svg>
+
+    <main>
+      <!-- ---------- CIRCUIT: scroll-driven stadium scene ---------- -->
+      <section class="circuit" id="circuit" aria-label="Elevation drawing of the birthday circuit: as you scroll, a race car is drawn, then races past the grandstand to the chequered flag">
+        <div class="circuit-sticky" id="scene">
+          <div class="sheet-grid" aria-hidden="true"></div>
+
+          <!-- sun over the beach -->
+          <div class="sun" aria-hidden="true"><span class="sun-disc"></span></div>
+          <p class="anno anno-sun" aria-hidden="true"><span class="leader"></span>Sunset 18:12 IST · the beach, as requested</p>
+
+          <!-- floodlight masts (lattice towers) -->
+          <svg class="mast mast-l" viewBox="0 0 60 320" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            <g class="ink">
+              <rect class="draw" pathLength="1" x="6" y="6" width="48" height="24"/>
+              <path class="draw" pathLength="1" d="M22 30 L22 320 M38 30 L38 320"/>
+              <path class="draw" pathLength="1" d="M22 40 L38 60 L22 80 L38 100 L22 120 L38 140 L22 160 L38 180 L22 200 L38 220 L22 240 L38 260 L22 280 L38 300 L22 320"/>
+            </g>
+            <g class="lamps"><circle cx="14" cy="13" r="2.6"/><circle cx="24" cy="13" r="2.6"/><circle cx="36" cy="13" r="2.6"/><circle cx="46" cy="13" r="2.6"/><circle cx="14" cy="23" r="2.6"/><circle cx="24" cy="23" r="2.6"/><circle cx="36" cy="23" r="2.6"/><circle cx="46" cy="23" r="2.6"/></g>
+          </svg>
+          <svg class="mast mast-r" viewBox="0 0 60 320" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            <g class="ink">
+              <rect class="draw" pathLength="1" x="6" y="6" width="48" height="24"/>
+              <path class="draw" pathLength="1" d="M22 30 L22 320 M38 30 L38 320"/>
+              <path class="draw" pathLength="1" d="M38 40 L22 60 L38 80 L22 100 L38 120 L22 140 L38 160 L22 180 L38 200 L22 220 L38 240 L22 260 L38 280 L22 300 L38 320"/>
+            </g>
+            <g class="lamps"><circle cx="14" cy="13" r="2.6"/><circle cx="24" cy="13" r="2.6"/><circle cx="36" cy="13" r="2.6"/><circle cx="46" cy="13" r="2.6"/><circle cx="14" cy="23" r="2.6"/><circle cx="24" cy="23" r="2.6"/><circle cx="36" cy="23" r="2.6"/><circle cx="46" cy="23" r="2.6"/></g>
+          </svg>
+          <span class="beam beam-l" aria-hidden="true"></span>
+          <span class="beam beam-r" aria-hidden="true"></span>
+
+          <!-- grandstand elevation: cantilever roof, columns, raked seating, hatched plinth -->
+          <div class="stands" id="stands" aria-hidden="true">
+            <span class="ln roof-top"></span>
+            <span class="ln roof-under"></span>
+            <span class="ln col" style="left:8%"></span>
+            <span class="ln col" style="left:36%"></span>
+            <span class="ln col" style="left:64%"></span>
+            <span class="ln col" style="left:92%"></span>
+            <div class="crowd" id="crowd"></div>
+            <div class="led"><div class="led-track"><span id="ledText">HAPPY BIRTHDAY ANU</span><span id="ledText2">HAPPY BIRTHDAY ANU</span></div></div>
+            <div class="plinth"></div>
+            <p class="anno anno-stand"><span class="leader"></span>Grandstand A · all seats reserved for <span data-bind="herName">Anu</span></p>
+          </div>
+
+          <!-- track in section -->
+          <div class="track" aria-hidden="true">
+            <span class="ln ground-top"></span>
+            <div class="kerb" id="kerbTop"></div>
+            <div class="asphalt"><div class="lane" id="lane"></div><div class="finish-line"></div></div>
+            <div class="kerb" id="kerbBottom"></div>
+            <span class="ln ground-bottom"></span>
+            <div class="track-flowers" id="trackFlowers" aria-hidden="true"></div>
+            <div class="scale-bar"><span>0</span><span>1 km</span><span>2 km</span><span>Circuit 5.412 km · roughly one birthday</span></div>
+
+            <!-- the car: drawn in ink first, then painted, then gone -->
+            <div class="car" id="car">
+              <span class="car-trail"></span>
+              <svg viewBox="0 0 240 72" class="car-svg">
+                <g class="car-paint" id="carPaint">
+                  <path d="M20 52 H226 L230 56 H18 Z" fill="#0b0b0d"/>
+                  <path d="M14 40 C14 32 24 28 40 28 L84 27 C98 20 112 17 126 17 L146 17 C154 17 160 22 164 28 L206 36 C220 39 232 42 236 47 L236 51 L14 52 Z" fill="url(#carBody)"/>
+                  <path d="M60 41 L176 39 L206 44 L60 46 Z" fill="url(#carSunset)"/>
+                  <path d="M84 27 C90 14 104 10 116 11 L122 17 Z" fill="#141417"/>
+                  <rect x="6" y="10" width="30" height="6" rx="1.5" fill="#141417"/>
+                  <rect x="8" y="16" width="4" height="22" fill="#141417"/>
+                  <path d="M210 50 H240 V55 H206 Z" fill="#141417"/>
+                  <circle cx="140" cy="20" r="5.5" fill="#edeae3"/>
+                  <circle cx="104" cy="36" r="7" fill="#edeae3"/>
+                  <text x="104" y="39.6" text-anchor="middle" class="car-num">1</text>
+                </g>
+                <g class="car-ink">
+                  <path class="draw" pathLength="1" d="M14 40 C14 32 24 28 40 28 L84 27 C98 20 112 17 126 17 L146 17 C154 17 160 22 164 28 L206 36 C220 39 232 42 236 47 L236 51 L14 52 Z"/>
+                  <path class="draw" pathLength="1" d="M20 52 H226 L230 56 H18 Z"/>
+                  <path class="draw" pathLength="1" d="M60 41 L176 39 L206 44 L60 46 Z"/>
+                  <path class="draw" pathLength="1" d="M84 27 C90 14 104 10 116 11 L122 17"/>
+                  <path class="draw" pathLength="1" d="M128 18 C132 11 150 11 156 19 M142 12 L144 19"/>
+                  <path class="draw" pathLength="1" d="M6 10 H36 V16 H6 Z M8 16 V38 H12 V16"/>
+                  <path class="draw" pathLength="1" d="M210 50 H240 V55 H206 Z M226 44 V52"/>
+                  <circle class="draw" pathLength="1" cx="104" cy="36" r="7"/>
+                </g>
+                <g id="wheelR" transform="translate(54 52)"><use href="#wheel"/><circle class="draw wheel-ink" pathLength="1" r="15"/></g>
+                <g id="wheelF" transform="translate(196 52)"><use href="#wheel"/><circle class="draw wheel-ink" pathLength="1" r="15"/></g>
+              </svg>
+              <span class="callout c-halo"><i></i>Halo</span>
+              <span class="callout c-num"><i></i>Nº <b class="car-num-text">1</b> · driver <span data-bind="herName">Anu</span></span>
+              <span class="callout c-tyre"><i></i>Soft tyres · party compound</span>
+            </div>
+          </div>
+
+          <!-- copy -->
+          <div class="circuit-copy" id="circuitCopy">
+            <p class="eyebrow">Sheet 01 · Elevation A</p>
+            <h2 class="circuit-title">The <em data-bind="herName">Anu</em> International Circuit</h2>
+            <p class="scroll-hint"><span class="scroll-line" aria-hidden="true"></span>Scroll to start the lap</p>
+          </div>
+          <div class="finish-copy" id="finishCopy" aria-hidden="true">
+            <p class="eyebrow">Chequered flag</p>
+            <p class="finish-big">Happy birthday, <span data-bind="herName">Anu</span></p>
+            <div class="dim"><span class="dim-line"></span><span class="dim-label">1 lap · 365 days · 0 pit stops</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 3. SUPER LICENCE ---------- -->
+      <section class="section" id="licence" aria-labelledby="licence-title">
+        <p class="kicker"><span class="tag"><span>S1</span></span> Sector 1 · Driver profile</p>
+        <h2 id="licence-title" class="section-title" tabindex="-1" data-reveal="title">Super Licence</h2>
+
+        <div class="licence-stage" id="licenceStage">
+        <article class="licence" id="licenceCard" aria-label="Super licence card">
+          <span class="licence-shine" aria-hidden="true"></span>
+          <div class="licence-head">
+            <span class="licence-type">Super Licence</span>
+            <span class="licence-team">Birthday Racing</span>
+          </div>
+
+          <div class="licence-main">
+            <div class="licence-number" aria-label="Car number">
+              <span id="driverNumber">1</span>
+            </div>
+            <div class="licence-id">
+              <p class="licence-label">Driver</p>
+              <p class="licence-name" data-bind="herName">Anu</p>
+              <p class="licence-role">Architect · Designer · Sunflower collector</p>
+            </div>
+          </div>
+
+          <dl class="licence-meta">
+            <div><dt>Team</dt><dd>Birthday Racing</dd></div>
+            <div><dt>Home circuit</dt><dd>The beach</dd></div>
+            <div><dt>Licence no.</dt><dd id="licenceNo">BDAY-001</dd></div>
+            <div><dt>Valid</dt><dd>Forever</dd></div>
+          </dl>
+
+          <div class="stats" id="stats" aria-label="Driver ratings"></div>
+
+          <div class="licence-foot" aria-hidden="true"></div>
+        </article>
+        </div>
+        <p class="tilt-hint" aria-hidden="true">Tip: drag across the card</p>
+      </section>
+
+      <!-- ---------- 4. RACE WEEKEND ---------- -->
+      <section class="section" id="weekend" aria-labelledby="weekend-title">
+        <p class="kicker"><span class="tag"><span>S2</span></span> Sector 2 · Schedule</p>
+        <h2 id="weekend-title" class="section-title" data-reveal="title">Race weekend</h2>
+
+        <ol class="timeline">
+          <li class="session" data-reveal="left">
+            <span class="session-code">FP1</span>
+            <div class="session-body">
+              <p class="session-name">Wake up, you're older</p>
+              <p class="session-note">Track status: green. Birthday mode engaged.</p>
+            </div>
+            <span class="session-state done">Done</span>
+          </li>
+          <li class="session" data-reveal="left">
+            <span class="session-code">QUALI</span>
+            <div class="session-body">
+              <p class="session-name">Open the gifts</p>
+              <p class="session-note">Pole position goes to the biggest smile.</p>
+            </div>
+            <span class="session-state live">Live</span>
+          </li>
+          <li class="session session-race" data-reveal="left">
+            <span class="session-code">RACE</span>
+            <div class="session-body">
+              <p class="session-name">Birthday plan</p>
+              <p class="session-note" data-bind="plan">Surprise</p>
+            </div>
+            <span class="session-state next">Next</span>
+          </li>
+        </ol>
+
+        <figure class="note-card" data-reveal="up">
+          <blockquote data-bind="message">Another lap around the sun, and you still make it look easy. Happy birthday.</blockquote>
+          <figcaption>From <span data-bind="myName">Tharun</span></figcaption>
+        </figure>
+      </section>
+
+      <!-- ---------- 5. PODIUM ---------- -->
+      <section class="section" id="podium" aria-labelledby="podium-title">
+        <p class="kicker"><span class="tag"><span>S3</span></span> Sector 3 · Results</p>
+        <h2 id="podium-title" class="section-title" data-reveal="title">Podium</h2>
+
+        <div class="podium" id="podiumStage">
+          <div class="step step-2">
+            <p class="step-who">Cake <span aria-hidden="true">🎂</span></p>
+            <div class="step-block"><span>P2</span></div>
+          </div>
+          <div class="step step-1">
+            <p class="step-trophy" aria-hidden="true">🏆</p>
+            <p class="step-who"><strong data-bind="herName">Anu</strong></p>
+            <p class="step-title">Birthday Champion</p>
+            <div class="step-block"><span>P1</span></div>
+          </div>
+          <div class="step step-3">
+            <p class="step-who"><span data-bind="myName">Tharun</span></p>
+            <p class="step-title small">Happy to be here</p>
+            <div class="step-block"><span>P3</span></div>
+          </div>
+          <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+        </div>
+
+        <button type="button" class="btn btn-ghost" id="sprayBtn">🍾 Spray the champagne</button>
+      </section>
+
+      <!-- ---------- PARTY: cake + fireworks ---------- -->
+      <section class="section" id="party" aria-labelledby="party-title">
+        <p class="kicker"><span class="tag"><span>S4</span></span> Sector 4 · Party</p>
+        <h2 id="party-title" class="section-title" data-reveal="title">Cake &amp; crackers</h2>
+        <p class="section-lead"><span data-bind="myName">Tharun</span> can't be there in person, so the cake is in your hands.</p>
+
+        <!-- Cake -->
+        <div class="cake-panel" id="cakePanel" data-reveal="up">
+          <p class="eyebrow cake-eyebrow">Detail B · Cake, red velvet, serves two</p>
+
+          <div class="cake-stage" id="cakeStage">
+            <svg class="cake-svg" id="cakeSvg" viewBox="0 0 300 270" role="img" aria-label="A round birthday cake with five candles"></svg>
+            <!-- her slice, served on its own plate -->
+            <div class="slice-plate" id="slicePlate" aria-hidden="true">
+              <svg viewBox="0 0 170 124">
+                <defs>
+                  <linearGradient id="slFrost" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9cbb3"/><stop offset=".6" stop-color="#fff7ea"/><stop offset="1" stop-color="#cdbda2"/></linearGradient>
+                </defs>
+                <ellipse cx="85" cy="100" rx="80" ry="19" fill="#1b1c22" stroke="#edeae3" stroke-width="1"/>
+                <ellipse cx="85" cy="98" rx="62" ry="12" fill="none" stroke="rgba(237,234,227,.25)"/>
+                <!-- fork -->
+                <path d="M118 108 L160 94" stroke="#cfd3da" stroke-width="3" stroke-linecap="round"/>
+                <path d="M157 92 L166 88 M158 95 L167 91 M159 98 L168 94" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round"/>
+                <g id="sliceArt"></g>
+              </svg>
+              <p class="anno slice-anno"><span class="leader"></span>Your slice · red velvet</p>
+            </div>
+            <svg class="knife" id="knife" viewBox="0 0 30 120" aria-hidden="true">
+              <path d="M15 4 C22 20 22 60 20 78 H10 C9 60 9 24 15 4 Z" class="blade"/>
+              <rect x="9" y="78" width="12" height="38" rx="3" class="handle"/>
+            </svg>
+          </div>
+
+          <p class="cake-msg" id="cakeMsg" aria-live="polite">Five candles, like the five start lights. Make a wish.</p>
+          <div class="cake-actions" id="cakeActions">
+            <button type="button" class="btn btn-red" id="blowBtn">Blow out the candles</button>
+            <button type="button" class="btn btn-ghost" id="micBtn">🎤 Blow into your phone</button>
+            <button type="button" class="btn btn-ghost" id="cutBtn" hidden>Cut a slice for me</button>
+            <button type="button" class="link-btn" id="cakeReset" hidden>Light the candles again</button>
+          </div>
+        </div>
+
+        <!-- Fireworks -->
+        <div class="sky-panel" id="skyPanel" data-reveal="up">
+          <p class="eyebrow">Fireworks control · the beach, after dark</p>
+          <button type="button" class="sky" id="skyPad" aria-label="Launch a firework">
+            <span class="moon" aria-hidden="true"></span>
+            <span class="sea" aria-hidden="true"></span>
+            <span class="sky-hint" aria-hidden="true">Tap the sky to launch</span>
+          </button>
+          <div class="sky-actions">
+            <button type="button" class="btn btn-ghost" id="oneBtn">Launch one</button>
+            <button type="button" class="btn btn-red" id="finaleBtn">Grand finale</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- SUNFLOWER BEACH ---------- -->
+      <section class="section" id="garden" aria-labelledby="garden-title">
+        <p class="kicker"><span class="tag"><span>S5</span></span> Sector 5 · Flowers &amp; sea</p>
+        <h2 id="garden-title" class="section-title" data-reveal="title">Flowers &amp; sea</h2>
+        <p class="section-lead">Sunflowers, tulips, roses, the beach and a good plan. Everything you love, in one sector.</p>
+
+        <!-- Brief: she designs the bouquet; it's wrapped in a blueprint -->
+        <div class="bouquet-panel" data-reveal="up">
+          <p class="eyebrow">Brief · Design your bouquet</p>
+          <div class="bq-stage" id="bqStage">
+            <svg class="bq-layer" viewBox="0 0 300 330" aria-hidden="true">
+              <defs>
+                <pattern id="bpGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="rgba(255,255,255,.16)" stroke-width=".6"/></pattern>
+              </defs>
+              <path d="M28 130 Q150 14 272 130 L162 262 H138 Z" fill="#1b4a8a"/>
+              <path d="M28 130 Q150 14 272 130 L162 262 H138 Z" fill="url(#bpGrid)"/>
+              <path d="M74 112 h54 v36 h-54z M128 130 h-14 M182 96 h48 v42 h-48z M182 118 a14 14 0 0 1 14 -14" fill="none" stroke="rgba(255,255,255,.3)" stroke-width=".8"/>
+              <path d="M28 130 Q150 14 272 130" fill="none" stroke="#edeae3" stroke-width=".9"/>
+            </svg>
+            <svg class="bq-layer bq-stems" id="bqStems" viewBox="0 0 300 330" aria-hidden="true"></svg>
+            <div class="bq-heads" id="bqHeads" aria-hidden="true"></div>
+            <svg class="bq-layer bq-front" viewBox="0 0 300 330" aria-hidden="true">
+              <!-- two blueprint sheets folded around the stems -->
+              <path d="M54 192 L164 214 L150 328 Z" fill="#2459a3"/>
+              <path d="M54 192 L164 214 L150 328 Z" fill="url(#bpGrid)"/>
+              <path d="M80 214 h38 v26 h-38z M118 228 a12 12 0 0 0 -12 -12 M92 214 v26" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".8"/>
+              <text x="84" y="256" transform="rotate(11 84 256)" font-family="IBM Plex Mono, monospace" font-size="6" letter-spacing="1" fill="rgba(255,255,255,.75)">PLAN · 1:50</text>
+              <path d="M246 192 L136 214 L150 328 Z" fill="#1b4a8a"/>
+              <path d="M246 192 L136 214 L150 328 Z" fill="url(#bpGrid)"/>
+              <path d="M196 214 L208 252 M180 220 L200 222" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".8"/>
+              <path d="M54 192 L164 214 L150 328 Z M246 192 L136 214 L150 328 Z" fill="none" stroke="#edeae3" stroke-width=".9" stroke-linejoin="round"/>
+              <!-- F1-red ribbon -->
+              <path d="M126 256 L174 256 L170 271 L130 271 Z" fill="#e10600"/>
+              <path d="M150 263 C128 242 106 250 116 266 C123 277 140 270 150 263Z" fill="#e10600" stroke="#8f0400" stroke-width=".8"/>
+              <path d="M150 263 C172 242 194 250 184 266 C177 277 160 270 150 263Z" fill="#e10600" stroke="#8f0400" stroke-width=".8"/>
+              <path d="M147 266 L134 304 L141 301 L145 308 L153 268Z" fill="#c40500"/>
+              <path d="M153 266 L166 304 L159 301 L155 308 L147 268Z" fill="#c40500"/>
+              <circle cx="150" cy="264" r="5.5" fill="#ff2b1c"/>
+            </svg>
+            <span class="bq-tag" aria-hidden="true">Designed by <span data-bind="herName">Anu</span></span>
+            <p class="bq-empty" aria-hidden="true">Your bouquet starts here</p>
+          </div>
+          <p class="bq-summary" id="bqSummary" aria-live="polite"></p>
+          <div class="fl-picker" id="bqPicker" role="group" aria-label="Add flowers to the bouquet"></div>
+          <div class="bq-tools">
+            <button type="button" class="link-btn" id="bqUndo">Undo</button>
+            <button type="button" class="link-btn" id="bqClear">Start over</button>
+          </div>
+        </div>
+
+        <!-- Detail C: a sunflower in plan, drawn by the golden angle -->
+        <figure class="flower-panel" id="flowerPanel" data-reveal="up">
+          <p class="eyebrow">Detail C · Sunflower, plan view</p>
+          <div class="flower-stage">
+            <svg class="big-flower" id="bigFlower" viewBox="-170 -170 340 340" role="img" aria-label="A sunflower drawn in plan: its seeds spiral outward at the golden angle, 137.5 degrees, then its petals open"></svg>
+            <p class="anno anno-angle"><span class="leader"></span>137.5° · the golden angle</p>
+            <p class="anno anno-seeds"><span class="leader"></span><b id="seedCount">0</b> seeds · a Fibonacci number</p>
+          </div>
+          <figcaption class="flower-note">A sunflower places every seed 137.5° from the last, so nothing overlaps and no space is wasted. Nature's best floor plan. Felt like your kind of flower.</figcaption>
+        </figure>
+
+        <!-- Site plan: the beach, where she plants sunflowers -->
+        <div class="beach-panel" data-reveal="up">
+          <p class="eyebrow">Site plan · the beach at golden hour</p>
+          <div class="fl-picker small" id="beachPicker" role="group" aria-label="Choose what to plant"></div>
+          <button type="button" class="beach" id="beach" aria-label="Plant a flower on the beach">
+            <span class="beach-sun" aria-hidden="true"></span>
+            <span class="beach-sea" aria-hidden="true"><span class="waves"></span></span>
+            <svg class="beach-foam" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path id="foamPath" d="M0 10 Q 25 2 50 10 T 100 10 T 150 10 T 200 10 T 250 10 T 300 10 T 350 10 T 400 10 V20 H0 Z"/></svg>
+            <span class="beach-sand" aria-hidden="true"></span>
+            <span class="beach-field" id="field" aria-hidden="true"></span>
+            <span class="beach-hint" aria-hidden="true">Tap the sand to plant flowers</span>
+          </button>
+          <p class="beach-msg" id="beachMsg" aria-live="polite">Pick a flower, then tap the sand to plant it.</p>
+          <div class="beach-actions">
+            <button type="button" class="btn btn-ghost" id="rowBtn">Plant a row</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- BUILD MODE: an isometric block builder ---------- -->
+      <section class="section" id="build" aria-labelledby="build-title">
+        <p class="kicker"><span class="tag"><span>S6</span></span> Sector 6 · Build mode</p>
+        <h2 id="build-title" class="section-title" data-reveal="title">Build mode</h2>
+        <p class="section-lead">Architect's turn. Stack blocks and build anything: a beach house, a pit garage, a sunflower tower. Your build goes to <span data-bind="myName">Tharun</span> with your booking.</p>
+
+        <div class="build-panel" data-reveal="up">
+          <p class="eyebrow">Site · 8 × 8 plot · block scale 1:1</p>
+          <div class="build-stage">
+            <canvas id="buildCanvas" tabindex="0" role="img" aria-label="Empty building plot"></canvas>
+            <div class="rotate-bar">
+              <button type="button" class="rot-btn" id="rotL" aria-label="Rotate left 45 degrees">⟲</button>
+              <button type="button" class="rot-btn spin" id="spinBtn" aria-pressed="false">Spin 360°</button>
+              <button type="button" class="rot-btn" id="rotR" aria-label="Rotate right 45 degrees">⟳</button>
+            </div>
+          </div>
+          <p class="build-status" id="buildStatus" aria-live="polite">Pick a block, then tap the plot.</p>
+          <div class="block-picker" id="blockPicker" role="group" aria-label="Blocks">
+            <label class="fl-chip small block-chip make-block" id="customBlock">
+              <span class="swatch make" aria-hidden="true">＋</span><span>Make a block</span>
+              <input type="color" id="customColor" value="#ff6fa3" aria-label="Pick a colour to make a new block">
+            </label>
+          </div>
+          <div class="build-tools">
+            <button type="button" class="btn btn-ghost" id="sampleBtn">Load a beach house</button>
+            <button type="button" class="btn btn-ghost" id="saveBuildBtn">Download drawing</button>
+          </div>
+          <div class="bq-tools">
+            <button type="button" class="link-btn" id="buildUndo">Undo</button>
+            <button type="button" class="link-btn" id="buildClear">Clear plot</button>
+          </div>
+          <p class="build-hint">Tap a block's top to stack on it, or its side to build next to it. Drag sideways to spin the model. Keyboard: arrows move, Enter places, Delete removes, Q and E rotate.</p>
+        </div>
+      </section>
+
+      <!-- ---------- 6. PARTY CALENDAR ---------- -->
+      <section class="section" id="grandprix" aria-labelledby="gp-title">
+        <p class="kicker"><span class="tag"><span>S7</span></span> Sector 7 · Your call</p>
+        <h2 id="gp-title" class="section-title" data-reveal="title">Choose your Grand Prix date</h2>
+        <p class="section-lead">Pick the day, the time and the vibe. The paddock will handle the rest.</p>
+
+        <form id="gpForm" class="gp-form" novalidate>
+          <fieldset class="field">
+            <legend class="field-label"><span class="field-no">A</span> Date</legend>
+            <div class="calendar" id="calendar" data-reveal="up">
+              <div class="cal-head">
+                <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button>
+                <p class="cal-month" id="calMonth" aria-live="polite"></p>
+                <button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button>
+              </div>
+              <div class="cal-grid cal-dow" aria-hidden="true">
+                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+              </div>
+              <div class="cal-grid" id="calDays" role="group" aria-label="Dates"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field-label"><span class="field-no">B</span> Time</legend>
+            <div class="chips" id="timeChips" role="group" aria-label="Times"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field-label"><span class="field-no">C</span> Vibe</legend>
+            <div class="chips" id="vibeChips" role="group" aria-label="Vibes"></div>
+          </fieldset>
+
+          <div class="field">
+            <label class="field-label" for="note"><span class="field-no">D</span> Note <span class="optional">optional</span></label>
+            <textarea id="note" maxlength="300" rows="3" placeholder="Team radio: anything you want me to know?"></textarea>
+            <p class="char-count"><span id="noteCount">0</span>/300</p>
+          </div>
+
+          <!-- Honeypot -->
+          <div class="hp" aria-hidden="true">
+            <label for="company">Company</label>
+            <input type="text" id="company" name="company" tabindex="-1" autocomplete="off">
+          </div>
+
+          <p class="form-error" id="formError" role="alert"></p>
+
+          <button type="submit" class="btn btn-red btn-wide" id="lockBtn">Lock it in</button>
+        </form>
+
+        <!-- Confirmed -->
+        <div class="confirmed" id="confirmed" hidden>
+          <div class="chequered" aria-hidden="true" id="chequered"></div>
+          <h3 class="confirmed-title" tabindex="-1" id="confirmedTitle">Confirmed</h3>
+          <p class="confirmed-sub">Grand Prix locked in. No pit-stop excuses.</p>
+          <dl class="summary" id="summary"></dl>
+          <div class="confirmed-actions">
+            <button type="button" class="btn btn-red btn-wide" id="icsBtn">Add to my calendar</button>
+            <a class="btn btn-ghost btn-wide" id="waBtn" href="#" target="_blank" rel="noopener">Tell <span data-bind="myName">Tharun</span> on WhatsApp</a>
+          </div>
+          <p class="send-status" id="sendStatus" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <button type="button" class="fab" id="fab" aria-label="Launch fireworks"><span aria-hidden="true">🎆</span></button>
+
+    <footer class="titleblock">
+      <dl class="tb-grid">
+        <div><dt>Project</dt><dd>Birthday Grand Prix</dd></div>
+        <div><dt>Client</dt><dd><span data-bind="herName">Anu</span>, architect</dd></div>
+        <div><dt>Drawn by</dt><dd data-bind="myName">Tharun</dd></div>
+        <div><dt>Scale</dt><dd>1:1</dd></div>
+        <div><dt>Sheet</dt><dd>01 of 01</dd></div>
+        <div><dt>Status</dt><dd>Approved for celebration</dd></div>
+      </dl>
+      <p class="tb-sign">Designed with <span aria-label="love">❤️</span> for <span data-bind="herName">Anu</span> by <span data-bind="myName">Tharun</span></p>
+    </footer>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script src="script.js"></script>
+</body>
+</html>
